@@ -9,6 +9,7 @@ Interactive Swagger UI test tool for WEM local HTTP APIs.
 - Automatically add `http://` when only an IP address is entered.
 - Includes public status APIs, Admin Security APIs, outbound TLS CA APIs, WEM configuration APIs, and legacy WEM endpoints.
 - Supports HTTP Basic Auth through Swagger UI's **Authorize** button.
+- Tests OEM logo uploads via `setbrand` and verifies `getbrand.hasLogo` on firmware `i.91.065.23` or newer.
 
 ## Included APIs
 

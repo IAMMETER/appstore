@@ -147,13 +147,15 @@
                 "example": {
                   "showIammeter": 1,
                   "brandText": "IAMMETER",
-                  "apSsid": "FactoryAP"
+                  "apSsid": "FactoryAP",
+                  "hasLogo": false
                 }
               }
             }
           }
         },
-        "security": []
+        "security": [],
+        "description": "Returns the current brand settings. Firmware i.91.065.23 and later reports hasLogo. When true, open /brand-logo on the same device to view the saved image."
       }
     },
     "/api/sntpstatus": {
@@ -533,13 +535,13 @@
           "WEM-Configuration-Authenticated"
         ],
         "summary": "Set local Web UI branding",
-        "description": "All fields are optional, but at least one field must be present. brandText is ASCII up to 20 bytes. apSsid is ASCII up to 18 bytes.",
+        "description": "Set one or more brand fields. In firmware i.91.065.23 and later, logoBase64 installs a custom PNG, JPEG, or static WebP image. Use plain Base64 with no data URI prefix or line breaks. The maximum is 2048 Base64 characters (1536 decoded bytes), 2304 bytes for the entire JSON body, and 256 pixels per side. Omit logoBase64 to keep the saved logo. Set showIammeter to 0 to display the custom logo. Older firmware does not support logoBase64. Basic Auth is required when Admin Security is enabled.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/BrandSettings"
+                "$ref": "#/components/schemas/BrandUpdate"
               },
               "examples": {
                 "full": {
@@ -555,6 +557,14 @@
                   "value": {
                     "showIammeter": 1
                   }
+                },
+                "customLogo": {
+                  "summary": "Upload and display a sample PNG logo",
+                  "value": {
+                    "showIammeter": 0,
+                    "brandText": "Factory",
+                    "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAd0lEQVR42mNgoBAwInPEylb9J0bTq64wuD4mUjWjq2UiVTO6IUyUhgFJBrzsDCXegJedoXCMrBndECZibYIB8fLV+A1A1gxTjM9AJkKakW1Etx3DAGya8NmO1QvotmAzlORoxKUZbgBy2iYWwPQwYcsgpGQmigEAuEg1HAbQv7wAAAAASUVORK5CYII="
+                  }
                 }
               }
             }
@@ -562,13 +572,145 @@
         },
         "responses": {
           "200": {
-            "$ref": "#/components/responses/OkMessage"
+            "description": "Brand update succeeded, or a legacy field was invalid. Check successful.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkMessage"
+                },
+                "examples": {
+                  "saved": {
+                    "value": {
+                      "successful": 1,
+                      "message": "ok"
+                    }
+                  },
+                  "invalidParameter": {
+                    "value": {
+                      "successful": 0,
+                      "message": "invalid parameter"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or incomplete body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandUpdateError"
+                },
+                "examples": {
+                  "invalid_base64": {
+                    "value": {
+                      "successful": 0,
+                      "message": "Logo Base64 is invalid.",
+                      "code": "invalid_base64"
+                    }
+                  },
+                  "invalid_logo_format": {
+                    "value": {
+                      "successful": 0,
+                      "message": "Logo must be a valid PNG, JPEG, or static WebP image.",
+                      "code": "invalid_logo_format"
+                    }
+                  },
+                  "invalid_logo_dimensions": {
+                    "value": {
+                      "successful": 0,
+                      "message": "Logo dimensions must be between 1 and 256 pixels per side.",
+                      "code": "invalid_logo_dimensions"
+                    }
+                  },
+                  "invalid_request": {
+                    "value": {
+                      "successful": 0,
+                      "message": "One or more brand settings are invalid.",
+                      "code": "invalid_request"
+                    }
+                  },
+                  "incomplete_request": {
+                    "value": {
+                      "successful": 0,
+                      "message": "The request body is incomplete.",
+                      "code": "incomplete_request"
+                    }
+                  }
+                }
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
+          "413": {
+            "description": "The request or Base64 field exceeds its limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandUpdateError"
+                },
+                "examples": {
+                  "request_too_large": {
+                    "value": {
+                      "successful": 0,
+                      "message": "Request body exceeds 2304 bytes.",
+                      "code": "request_too_large"
+                    }
+                  },
+                  "logo_too_large": {
+                    "value": {
+                      "successful": 0,
+                      "message": "Logo Base64 exceeds 2048 characters.",
+                      "code": "logo_too_large"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "description": "The logo could not be saved or failed readback verification.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandUpdateError"
+                },
+                "examples": {
+                  "logo_write_failed": {
+                    "value": {
+                      "successful": 0,
+                      "message": "Failed to save the logo.",
+                      "code": "logo_write_failed"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The device did not have enough memory.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrandUpdateError"
+                },
+                "examples": {
+                  "out_of_memory": {
+                    "value": {
+                      "successful": 0,
+                      "message": "Insufficient memory to decode the logo.",
+                      "code": "out_of_memory"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1375,7 +1517,11 @@
           },
           "apSsid": {
             "type": "string",
-            "maxLength": 18
+            "maxLength": 19
+          },
+          "hasLogo": {
+            "type": "boolean",
+            "description": "True when a valid custom logo is stored. This field is present on firmware i.91.065.23 and later."
           }
         },
         "additionalProperties": false
@@ -1704,6 +1850,62 @@
           }
         },
         "additionalProperties": false
+      },
+      "BrandUpdate": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "showIammeter": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "description": "1 shows IAMMETER branding, 0 hides it."
+          },
+          "brandText": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "description": "Printable ASCII. Double quotes and backslashes are not allowed."
+          },
+          "apSsid": {
+            "type": "string",
+            "maxLength": 19,
+            "minLength": 1,
+            "description": "Printable ASCII. Double quotes and backslashes are not allowed."
+          },
+          "logoBase64": {
+            "type": "string",
+            "format": "byte",
+            "minLength": 4,
+            "maxLength": 2048,
+            "description": "Optional Base64 for a static PNG, JPEG, or WebP image without a data URI prefix. Omit to keep the saved logo."
+          }
+        },
+        "additionalProperties": false
+      },
+      "BrandUpdateError": {
+        "type": "object",
+        "required": [
+          "successful",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "successful": {
+            "type": "integer",
+            "enum": [
+              0
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
       }
     },
     "securitySchemes": {

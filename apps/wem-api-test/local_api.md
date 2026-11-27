@@ -127,21 +127,22 @@ For WPC fields, see [WPC GET APIs](#wpc-get-apis).
 
 #### `GET /api/getbrand`
 
-Returns local Web UI branding configuration.
+Returns local Web UI branding configuration. Firmware `i.91.065.23` and later
+includes the optional response field `hasLogo`.
 
 ```json
 {
   "showIammeter": 1,
   "brandText": "IAMMETER",
-  "apSsid": "FactoryAP"
+  "apSsid": "FactoryAP",
+  "hasLogo": false
 }
 ```
 
-Branding behavior:
-
-- `showIammeter = 1`: show IAMMETER logo/text/footer.
-- `showIammeter = 0`: hide all IAMMETER logo/text/footer content. If `brandText` is set, display it in the brand position; otherwise leave that position blank.
-- If the Web UI cannot read this API, the frontend defaults to hidden IAMMETER content.
+The official brand is shown when `showIammeter` is 1. When it is 0, the page
+can show the configured brand text and custom logo. The saved image is available
+as PNG, JPEG, or WebP at `/brand-logo`. That URL returns 404 if no valid image
+is saved. The page shows brand text when no custom image can be loaded.
 
 #### `GET /api/sntpstatus`
 
@@ -270,17 +271,22 @@ Admin Security and valid Basic Auth.
 
 #### `POST /api/setbrand`
 
-Sets local Web UI branding fields. The body is JSON.
-
-All fields are optional, but at least one field must be present.
+Saves local Web UI branding from a JSON body. Provide at least one field.
+Use Basic Auth when Admin Security is enabled.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `showIammeter` | integer | `1` shows IAMMETER branding; `0` hides IAMMETER branding. |
-| `brandText` | string | Custom brand text, ASCII only, up to 20 bytes. Empty string is accepted. |
-| `apSsid` | string | Soft AP SSID factory setting, ASCII only, up to 18 bytes. |
+| `showIammeter` | integer | `1` shows IAMMETER branding and `0` enables custom branding. |
+| `brandText` | string | Custom brand text, 1–20 printable ASCII bytes. |
+| `apSsid` | string | Soft AP SSID prefix, 1–19 printable ASCII bytes. |
+| `logoBase64` | string | Optional Base64 of a PNG, JPEG, or static WebP. Supported in firmware `i.91.065.23` and later. |
 
-Example:
+Use raw Base64 without a data URI prefix or line breaks. It must fit in 2048
+characters (1536 decoded bytes), the image must be at most 256 pixels per side,
+and the entire JSON body must fit in 2304 bytes. Omit the field to retain the
+saved logo. Select the sample PNG in Swagger to test an upload.
+
+A text and AP name update still works without a logo:
 
 ```bash
 curl -X POST "http://<device-ip>/api/setbrand" \
@@ -288,17 +294,10 @@ curl -X POST "http://<device-ip>/api/setbrand" \
   -d '{"showIammeter":0,"brandText":"Factory","apSsid":"FactoryAP"}'
 ```
 
-Partial update examples:
-
-```bash
-curl -X POST "http://<device-ip>/api/setbrand" \
-  -H "Content-Type: application/json" \
-  -d '{"showIammeter":1}'
-
-curl -X POST "http://<device-ip>/api/setbrand" \
-  -H "Content-Type: application/json" \
-  -d '{"apSsid":"FactoryAP"}'
-```
+New errors include a JSON `code` and English `message`. Oversized bodies or
+logo fields return 413, invalid logo data returns 400, flash write failures
+return 500, and memory allocation failures return 503. Legacy field errors
+can still return HTTP 200 with `successful: 0`. Check the response body.
 
 #### `POST /api/setadv`
 
