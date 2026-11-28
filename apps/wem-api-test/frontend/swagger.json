@@ -546,6 +546,17 @@
               "examples": {
                 "full": {
                   "summary": "Full update",
+                  "description": "Updates all branding fields and replaces the saved image with a sample PNG. Replace logoBase64 with your own image before executing.",
+                  "value": {
+                    "showIammeter": 0,
+                    "brandText": "Factory",
+                    "apSsid": "FactoryAP",
+                    "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAd0lEQVR42mNgoBAwInPEylb9J0bTq64wuD4mUjWjq2UiVTO6IUyUhgFJBrzsDCXegJedoXCMrBndECZibYIB8fLV+A1A1gxTjM9AJkKakW1Etx3DAGya8NmO1QvotmAzlORoxKUZbgBy2iYWwPQwYcsgpGQmigEAuEg1HAbQv7wAAAAASUVORK5CYII="
+                  }
+                },
+                "brandingOnly": {
+                  "summary": "Update text and AP prefix only",
+                  "description": "Keeps the existing custom logo.",
                   "value": {
                     "showIammeter": 0,
                     "brandText": "Factory",
@@ -556,14 +567,6 @@
                   "summary": "Show IAMMETER branding",
                   "value": {
                     "showIammeter": 1
-                  }
-                },
-                "customLogo": {
-                  "summary": "Upload and display a sample PNG logo",
-                  "value": {
-                    "showIammeter": 0,
-                    "brandText": "Factory",
-                    "logoBase64": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAd0lEQVR42mNgoBAwInPEylb9J0bTq64wuD4mUjWjq2UiVTO6IUyUhgFJBrzsDCXegJedoXCMrBndECZibYIB8fLV+A1A1gxTjM9AJkKakW1Etx3DAGya8NmO1QvotmAzlORoxKUZbgBy2iYWwPQwYcsgpGQmigEAuEg1HAbQv7wAAAAASUVORK5CYII="
                   }
                 }
               }

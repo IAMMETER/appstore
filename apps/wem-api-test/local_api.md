@@ -284,7 +284,9 @@ Use Basic Auth when Admin Security is enabled.
 Use raw Base64 without a data URI prefix or line breaks. It must fit in 2048
 characters (1536 decoded bytes), the image must be at most 256 pixels per side,
 and the entire JSON body must fit in 2304 bytes. Omit the field to retain the
-saved logo. Select the sample PNG in Swagger to test an upload.
+saved logo. Swagger’s **Full update** example includes a sample PNG. Select
+**Update text and AP prefix only** to change those fields without replacing
+the logo.
 
 A text and AP name update still works without a logo:
 
